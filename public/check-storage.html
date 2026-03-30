@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>检查 LocalStorage</title>
+    <meta charset="utf-8">
+</head>
+<body>
+    <h1>检查 AAPS 的 localStorage</h1>
+    <div id="result"></div>
+    <script>
+        const key = 'aaps-storage';
+        const raw = localStorage.getItem(key);
+        const result = document.getElementById('result');
+        
+        if (!raw) {
+            result.innerHTML = '<p style="color:red">未找到 aaps-storage 数据</p>';
+        } else {
+            try {
+                const data = JSON.parse(raw);
+                result.innerHTML = `<h3>${key} 内容:</h3>
+                <pre style="background:#f5f5f5; padding:10px; border:1px solid #ccc; max-height:400px; overflow:auto;">
+${JSON.stringify(data, null, 2)}
+</pre>
+                <p>总大小：${raw.length} 字节</p>
+                `;
+                
+                // 检查 llmConfig
+                if (data.state?.llmConfig) {
+                    const cfg = data.state.llmConfig;
+                    console.log('llmConfig:', cfg);
+                }
+            } catch(e) {
+                result.innerHTML = `<p style="color:red">解析失败: ${e.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

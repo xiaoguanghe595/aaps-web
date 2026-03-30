@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>检查LLM配置持久化</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        pre { background: #f5f5f5; padding: 15px; border-radius: 5px; }
+        button { padding: 10px 15px; background: #007acc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>检查LLM配置持久化状态</h1>
+    
+    <button onclick="checkStorage()">检查localStorage</button>
+    <button onclick="checkStore()">检查Zustand Store</button>
+    <button onclick="setOllama()">设置为Ollama配置</button>
+    <button onclick="clearStorage()">清除localStorage</button>
+    
+    <div id="result" style="margin-top: 20px;"></div>
+    
+    <script>
+        function checkStorage() {
+            try {
+                const stored = localStorage.getItem('aaps-storage');
+                const parsed = stored ? JSON.parse(stored) : null;
+                document.getElementById('result').innerHTML = `
+                    <h3>localStorage (aaps-storage):</h3>
+                    <pre>${JSON.stringify(parsed, null, 2)}</pre>
+                    <p>llmConfig: ${parsed?.state?.llmConfig ? JSON.stringify(parsed.state.llmConfig, null, 2) : '不存在'}</p>
+                `;
+            } catch(e) {
+                document.getElementById('result').innerHTML = `<p style="color: red">错误: ${e.message}</p>`;
+            }
+        }
+        
+        function checkStore() {
+            // 检查页面是否加载了store
+            if (window.useStore) {
+                const store = window.useStore();
+                document.getElementById('result').innerHTML = `
+                    <h3>Store状态:</h3>
+                    <pre>${JSON.stringify(store, null, 2)}</pre>
+                `;
+            } else {
+                document.getElementById('result').innerHTML = `<p>请先访问主应用页面获取store</p>`;
+            }
+        }
+        
+        function setOllama() {
+            // 尝试调用store的setLlmConfig
+            if (window.useStore) {
+                const { setLlmConfig } = window.useStore();
+                setLlmConfig({
+                    baseUrl: 'http://localhost:11434/v1',
+                    modelName: 'gemma3:27b',
+                    apiKey: '',
+                    timeout: 120,
+                    maxTokens: 2048,
+                    temperature: 0.7
+                });
+                localStorage.setItem('manual-set', 'Ollama配置已设置');
+                document.getElementById('result').innerHTML = `<p style="color: green">✅ 已设置Ollama配置</p>`;
+            } else {
+                document.getElementById('result').innerHTML = `<p>无法设置，store不可用</p>`;
+            }
+        }
+        
+        function clearStorage() {
+            localStorage.removeItem('aaps-storage');
+            document.getElementById('result').innerHTML = `<p>localStorage已清除</p>`;
+        }
+    </script>
+</body>
+</html>
